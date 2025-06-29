@@ -1,0 +1,36 @@
+name: demo_line
+
+obs_dim: 2
+action_dim: 2
+keypoint_dim: 2
+
+shape_meta: &shape_meta
+  obs:
+    state:
+      shape: [2]
+      type: low_dim
+  action:
+    shape: [2]
+
+env_runner:
+  _target_: diffusion_policy.env_runner.demo_line_runner.DemoLineRunner
+  n_train: 10
+  n_train_vis: 0
+  train_start_seed: 0
+  n_test: 50
+  n_test_vis: 0
+  test_start_seed: 100000
+  max_steps: 50
+  n_obs_steps: ${n_obs_steps}
+  n_action_steps: ${n_action_steps}
+  n_envs: null
+
+dataset:
+  _target_: diffusion_policy.dataset.demo_line_dataset.DemoLineDataset
+  horizon: ${horizon}
+  pad_before: ${eval:'${n_obs_steps}-1'}
+  pad_after: ${eval:'${n_action_steps}-1'}
+  seed: 42
+  val_ratio: 0.1
+  n_episodes: 200
+  n_steps: 50 

@@ -56,7 +56,11 @@ def main(checkpoint, output_dir, device):
         if isinstance(value, wandb.sdk.data_types.video.Video):
             json_log[key] = value._path
         else:
-            json_log[key] = value
+            # Convert numpy types to Python types for JSON serialization
+            if hasattr(value, 'item'):
+                json_log[key] = value.item()
+            else:
+                json_log[key] = value
     out_path = os.path.join(output_dir, 'eval_log.json')
     json.dump(json_log, open(out_path, 'w'), indent=2, sort_keys=True)
 
