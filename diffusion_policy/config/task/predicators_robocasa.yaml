@@ -1,0 +1,41 @@
+name: predicators_robocasa
+
+# Default observation / action dimensions. These will be programmatically
+# overwritten in option_learning.py when the dataset is built.
+obs_dim: 7          # xyz (3) + quat (4)
+action_dim: 7       # lin vel xyz (3) + ang vel xyz (3) + gripper (1)
+keypoint_dim: 0     # not used
+
+# ----------------------------------------------------------------------------
+# Shape metadata (kept for completeness; some code paths rely on it)
+# ----------------------------------------------------------------------------
+shape_meta: &shape_meta
+  obs:
+    state:
+      shape: [${obs_dim}]
+      type: low_dim
+  action:
+    shape: [${action_dim}]
+
+# ----------------------------------------------------------------------------
+# Environment runner – we don't have an environment for offline training, so
+# we use a dummy runner that returns empty logs.
+# ----------------------------------------------------------------------------
+env_runner:
+  _target_: diffusion_policy.env_runner.dummy_lowdim_runner.DummyLowdimRunner
+
+# ----------------------------------------------------------------------------
+# Dataset – placeholder; the parameters will be filled in by the option
+# learner before the workspace is launched.
+# ----------------------------------------------------------------------------
+dataset:
+  _target_: predicators.nsrt_learning.option_learning.PredicatorsLowdimDataset
+  obs_file_path: ""
+  action_file_path: ""
+  n_obs_steps: ${n_obs_steps}
+  n_action_steps: ${n_action_steps}
+  obs_dim: ${obs_dim}
+  action_dim: ${action_dim}
+  horizon: ${horizon}
+  pred_action_steps_only: ${pred_action_steps_only}
+  obs_as_global_cond: ${obs_as_global_cond}
